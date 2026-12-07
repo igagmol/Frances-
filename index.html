@@ -273,9 +273,9 @@ $('translate').onclick = async () => {
       const t = document.createElement('button');
       t.className = 'txt'; t.textContent = fr;
       t.onclick = async () => {
-        await addCard({ es: text, fr, created: Date.now() });
         input.value = ''; $('translate').disabled = true;
         clearOptions(); setMsg('');
+        await addCard({ es: text, fr, created: Date.now() });
         toast('Guardado');
       };
       const s = document.createElement('button');
@@ -291,7 +291,7 @@ $('translate').onclick = async () => {
     $('translate').disabled = !input.value.trim();
   }
 };
-$('discard').onclick = () => { clearOptions(); setMsg(''); };
+$('discard').onclick = () => { input.value = ''; $('translate').disabled = true; clearOptions(); setMsg(''); };
 
 /* ---------- Repasar ---------- */
 let deck = [], current = null, revealed = false;
