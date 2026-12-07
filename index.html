@@ -135,7 +135,7 @@
 <div id="settings">
   <h1>Ajustes</h1>
   <label for="key">Clave de la API de Gemini (solo se guarda en este iPhone)</label>
-  <input id="key" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu clave">
+  <input id="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu clave">
   <div id="key-status"></div>
   <button id="save-key" class="btn">Guardar</button>
   <button id="close-settings" class="btn secondary">Cerrar</button>
@@ -397,7 +397,9 @@ function keyStatus() { $('key-status').textContent = localStorage.getItem('gemin
 $('open-settings').onclick = () => { $('key').value = localStorage.getItem('geminiKey') || ''; keyStatus(); $('settings').classList.add('open'); };
 $('close-settings').onclick = () => { $('key').blur(); $('settings').classList.remove('open'); };
 $('save-key').onclick = () => {
-  const k = $('key').value.trim();
+  const raw = $('key').value.replace(/\s+/g, '');
+  const m = raw.match(/AIza[0-9A-Za-z_-]{35}/); // si se pegó dos veces, se queda con una
+  const k = m ? m[0] : raw;
   if (k) localStorage.setItem('geminiKey', k); else localStorage.removeItem('geminiKey');
   keyStatus(); $('key').blur();
   $('settings').classList.remove('open');
