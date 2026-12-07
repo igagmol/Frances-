@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Français">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Français</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #16181d; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #2457d6; --accent-soft: #eaf0ff; --danger: #d92d20; --soft: #f4f5f7;
+    --top: env(safe-area-inset-top); --bottom: env(safe-area-inset-bottom);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    overscroll-behavior: none; }
+  body { overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .screen { position: fixed; inset: 0; bottom: calc(56px + var(--bottom));
+    padding: calc(var(--top) + 20px) 20px 20px; display: none; flex-direction: column; overflow: hidden; }
+  .screen.active { display: flex; }
+  h1 { font-size: 28px; margin: 0 0 16px; font-weight: 700; }
+
+  /* Barra inferior */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(56px + var(--bottom));
+    padding-bottom: var(--bottom); display: flex; border-top: 1px solid var(--line); background: var(--bg); }
+  nav button { flex: 1; font-size: 15px; font-weight: 600; color: var(--muted); }
+  nav button.active { color: var(--accent); }
+
+  .btn { display: block; width: 100%; padding: 18px; border-radius: 16px; font-size: 19px; font-weight: 600;
+    background: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .4; }
+  .btn.secondary { background: var(--soft); color: var(--text); }
+  .icon-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--soft); font-size: 24px;
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+
+  /* Añadir */
+  textarea { width: 100%; min-height: 120px; padding: 16px; font-size: 22px; font-family: inherit;
+    border: 1px solid var(--line); border-radius: 16px; resize: none; outline: none; background: var(--soft); }
+  textarea:focus { border-color: var(--accent); background: #fff; }
+  #add-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #translate { margin-top: 12px; }
+  #options { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .option { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px;
+    border: 2px solid var(--line); border-radius: 16px; }
+  .option .txt { flex: 1; font-size: 21px; padding: 8px 0; text-align: left; }
+  #add-msg { margin-top: 16px; color: var(--muted); font-size: 16px; text-align: center; }
+  #add-msg.error { color: var(--danger); }
+
+  /* Repasar */
+  #card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 24px; padding: 0 4px; }
+  #card-es { font-size: 32px; font-weight: 600; line-height: 1.25; }
+  #card-fr { font-size: 28px; color: var(--accent); line-height: 1.3; }
+  #review-top { display: flex; justify-content: flex-end; }
+  .review-btns { display: flex; gap: 12px; }
+  .review-btns .btn { flex: 1; }
+  .empty { color: var(--muted); font-size: 18px; text-align: center; }
+
+  /* Lista */
+  #list-head { display: flex; align-items: center; justify-content: space-between; }
+  #list-head h1 { margin: 0; }
+  #search { width: 100%; margin: 14px 0 10px; padding: 14px 16px; font-size: 18px; border-radius: 14px;
+    border: 0; background: var(--soft); outline: none; font-family: inherit; }
+  #list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #list li { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
+  #list li .del-bg { position: absolute; inset: 0; background: var(--danger); color: #fff; font-weight: 600;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 20px; }
+  #list li .row { position: relative; background: var(--bg); padding: 14px 4px; touch-action: pan-y; }
+  #list .es { font-size: 18px; font-weight: 600; }
+  #list .fr { font-size: 17px; color: var(--accent); margin-top: 4px; }
+
+  /* Ajustes */
+  #settings { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: none; flex-direction: column;
+    padding: calc(var(--top) + 20px) 20px calc(var(--bottom) + 20px); gap: 14px; }
+  #settings.open { display: flex; }
+  #settings label { font-size: 16px; color: var(--muted); }
+  #key { width: 100%; padding: 16px; font-size: 17px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--soft); outline: none; font-family: ui-monospace, monospace; }
+  #key-status { font-size: 15px; color: var(--muted); }
+
+  /* Aviso con Deshacer */
+  #toast { position: fixed; left: 16px; right: 16px; bottom: calc(68px + var(--bottom)); z-index: 30;
+    background: #16181d; color: #fff; border-radius: 14px; padding: 14px 16px; font-size: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
+  #toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  #toast button { color: #8fb0ff; font-weight: 700; font-size: 16px; padding: 4px 0; }
+</style>
+</head>
+<body>
+
+<section id="s-add" class="screen active">
+  <h1>Añadir</h1>
+  <div id="add-scroll">
+    <textarea id="input" placeholder="Escribe o dicta en español…" autocapitalize="sentences"></textarea>
+    <button id="translate" class="btn" disabled>Traducir</button>
+    <div id="options"></div>
+    <button id="discard" class="btn secondary" style="margin-top:12px; display:none">Descartar</button>
+    <div id="add-msg"></div>
+  </div>
+</section>
+
+<section id="s-review" class="screen">
+  <div id="review-top">
+    <button id="review-del" class="icon-btn" aria-label="Borrar tarjeta">🗑️</button>
+  </div>
+  <div id="card">
+    <div id="card-es"></div>
+    <div id="card-fr"></div>
+    <button id="card-speak" class="icon-btn" aria-label="Escuchar" style="display:none">🔊</button>
+  </div>
+  <div class="review-btns">
+    <button id="reveal" class="btn">Descubrir</button>
+    <button id="next" class="btn secondary">Siguiente</button>
+  </div>
+</section>
+
+<section id="s-list" class="screen">
+  <div id="list-head">
+    <h1>Lista</h1>
+    <button id="open-settings" class="icon-btn" aria-label="Ajustes">⚙️</button>
+  </div>
+  <input id="search" type="search" placeholder="Buscar" autocomplete="off">
+  <ul id="list"></ul>
+</section>
+
+<div id="settings">
+  <h1>Ajustes</h1>
+  <label for="key">Clave de la API de Gemini (solo se guarda en este iPhone)</label>
+  <input id="key" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu clave">
+  <div id="key-status"></div>
+  <button id="save-key" class="btn">Guardar</button>
+  <button id="close-settings" class="btn secondary">Cerrar</button>
+</div>
+
+<div id="toast"><span id="toast-msg"></span><button id="toast-undo">Deshacer</button></div>
+
+<nav>
+  <button data-s="s-add" class="active">Añadir</button>
+  <button data-s="s-review">Repasar</button>
+  <button data-s="s-list">Lista</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+
+/* ---------- Base de datos (IndexedDB) ---------- */
+let db, cards = [];
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('frances', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('cards', { keyPath: 'id', autoIncrement: true });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function store(mode) { return db.transaction('cards', mode).objectStore('cards'); }
+function wrap(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+const dbAll = () => wrap(store('readonly').getAll());
+const dbPut = c => wrap(store('readwrite').put(c));
+const dbDel = id => wrap(store('readwrite').delete(id));
+
+async function addCard(card) {
+  card.id = await dbPut(card);
+  cards.push(card);
+  // Entra en el ciclo actual en una posición al azar
+  deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, card.id);
+  renderList();
+  return card;
+}
+async function removeCard(card) {
+  await dbDel(card.id);
+  cards = cards.filter(c => c.id !== card.id);
+  deck = deck.filter(id => id !== card.id);
+  renderList();
+}
+
+/* ---------- Voz francesa ---------- */
+let frVoice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  frVoice = vs.find(v => v.lang.replace('_', '-') === 'fr-FR') || null;
+}
+pickVoice();
+speechSynthesis.onvoiceschanged = pickVoice;
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'fr-FR';
+  if (frVoice) u.voice = frVoice;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Aviso con Deshacer ---------- */
+let toastTimer, undoFn = null;
+function toast(msg, undo) {
+  $('toast-msg').textContent = msg;
+  $('toast-undo').style.display = undo ? '' : 'none';
+  undoFn = undo || null;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 5000 : 1800);
+}
+function hideToast() { $('toast').classList.remove('show'); undoFn = null; }
+$('toast-undo').onclick = () => { const f = undoFn; hideToast(); if (f) f(); };
+
+/* ---------- Navegación ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === b.dataset.s));
+  document.activeElement && document.activeElement.blur();
+  if (b.dataset.s === 's-review' && !current) nextCard();
+  if (b.dataset.s === 's-review') renderCard();
+});
+
+/* ---------- Añadir ---------- */
+const input = $('input');
+input.oninput = () => { $('translate').disabled = !input.value.trim(); };
+
+function setMsg(text, error) { $('add-msg').textContent = text; $('add-msg').className = error ? 'error' : ''; }
+function clearOptions() { $('options').innerHTML = ''; $('discard').style.display = 'none'; }
+
+async function callGemini(model, key, text) {
+  const prompt = `Eres un profesor nativo de francés. Da las 3 formas más usadas hoy en Francia (francés de Francia, natural y habitual) de decir lo siguiente, que está en español: «${text}». Ordénalas de más a menos usada. Traduce la frase entera tal cual, sin dividirla ni añadir explicaciones.`;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: { type: 'OBJECT', properties: { formas: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['formas'] }
+      }
+    })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error?.message || 'Error ' + r.status); e.status = r.status; throw e; }
+  const raw = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
+  const formas = (JSON.parse(raw).formas || []).map(s => s.trim()).filter(Boolean);
+  return [...new Set(formas)].slice(0, 3);
+}
+
+$('translate').onclick = async () => {
+  const text = input.value.trim();
+  if (!text) return;
+  const key = localStorage.getItem('geminiKey');
+  if (!key) { setMsg('Primero pega tu clave en Lista → ⚙️', true); return; }
+  input.blur();
+  clearOptions();
+  setMsg('Traduciendo…');
+  $('translate').disabled = true;
+  try {
+    let formas, lastErr;
+    for (const m of MODELS) {
+      try { formas = await callGemini(m, key, text); break; }
+      catch (e) { lastErr = e; if (e.status !== 404) break; }
+    }
+    if (!formas) throw lastErr;
+    if (!formas.length) throw new Error('No se recibió ninguna traducción.');
+    setMsg('Toca la que quieras guardar');
+    formas.forEach(fr => {
+      const row = document.createElement('div');
+      row.className = 'option';
+      const t = document.createElement('button');
+      t.className = 'txt'; t.textContent = fr;
+      t.onclick = async () => {
+        await addCard({ es: text, fr, created: Date.now() });
+        input.value = ''; $('translate').disabled = true;
+        clearOptions(); setMsg('');
+        toast('Guardado');
+      };
+      const s = document.createElement('button');
+      s.className = 'icon-btn'; s.textContent = '🔊'; s.setAttribute('aria-label', 'Escuchar');
+      s.onclick = () => speak(fr);
+      row.append(t, s);
+      $('options').append(row);
+    });
+    $('discard').style.display = '';
+  } catch (e) {
+    setMsg('No se pudo traducir: ' + e.message, true);
+  } finally {
+    $('translate').disabled = !input.value.trim();
+  }
+};
+$('discard').onclick = () => { clearOptions(); setMsg(''); };
+
+/* ---------- Repasar ---------- */
+let deck = [], current = null, revealed = false;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function nextCard() {
+  if (!cards.length) { current = null; renderCard(); return; }
+  if (!deck.length) {
+    deck = shuffle(cards.map(c => c.id));
+    // Evita repetir la misma tarjeta justo al empezar un ciclo nuevo
+    if (current && deck.length > 1 && deck[deck.length - 1] === current.id) [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+  }
+  const id = deck.pop();
+  current = cards.find(c => c.id === id) || null;
+  revealed = false;
+  if (!current) return nextCard();
+  renderCard();
+}
+function renderCard() {
+  const has = !!current;
+  $('card-es').textContent = has ? current.es : '';
+  $('card-fr').textContent = has && revealed ? current.fr : '';
+  $('card-speak').style.display = has && revealed ? '' : 'none';
+  $('review-del').style.visibility = has ? 'visible' : 'hidden';
+  $('reveal').disabled = !has || revealed;
+  $('next').disabled = !has;
+  if (!has) $('card-es').innerHTML = '<div class="empty">Aún no hay frases.<br>Añade alguna primero.</div>';
+}
+$('reveal').onclick = () => { revealed = true; renderCard(); };
+$('next').onclick = () => nextCard();
+$('card-speak').onclick = () => current && speak(current.fr);
+$('review-del').onclick = async () => {
+  const c = current;
+  if (!c) return;
+  await removeCard(c);
+  current = null;
+  nextCard();
+  toast('Tarjeta borrada', async () => {
+    await dbPut(c); cards.push(c);
+    if (current) deck.push(current.id); // la que se mostraba vuelve a salir justo después
+    current = c; revealed = false;
+    renderList(); renderCard();
+  });
+};
+
+/* ---------- Lista ---------- */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+$('search').oninput = renderList;
+function renderList() {
+  const q = norm($('search').value.trim());
+  const ul = $('list');
+  ul.innerHTML = '';
+  const items = cards.slice().sort((a, b) => b.created - a.created)
+    .filter(c => !q || norm(c.es).includes(q) || norm(c.fr).includes(q));
+  if (!items.length) {
+    ul.innerHTML = `<li style="border:0"><div class="empty" style="padding:30px 0">${cards.length ? 'Sin resultados' : 'Aún no hay frases'}</div></li>`;
+    return;
+  }
+  for (const c of items) {
+    const li = document.createElement('li');
+    li.innerHTML = '<div class="del-bg">Borrar</div><div class="row"><div class="es"></div><div class="fr"></div></div>';
+    li.querySelector('.es').textContent = c.es;
+    li.querySelector('.fr').textContent = c.fr;
+    swipeToDelete(li, c);
+    ul.append(li);
+  }
+}
+function swipeToDelete(li, card) {
+  const row = li.querySelector('.row');
+  let x0, y0, dx = 0, dragging = false, decided = false;
+  row.addEventListener('touchstart', e => {
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; dragging = false; decided = false;
+    row.style.transition = 'none';
+  }, { passive: true });
+  row.addEventListener('touchmove', e => {
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (!decided && (Math.abs(mx) > 8 || Math.abs(my) > 8)) { decided = true; dragging = Math.abs(mx) > Math.abs(my); }
+    if (!dragging) return;
+    e.preventDefault();
+    dx = Math.min(0, mx);
+    row.style.transform = `translateX(${dx}px)`;
+  }, { passive: false });
+  row.addEventListener('touchend', async () => {
+    if (!dragging) return;
+    row.style.transition = 'transform .2s';
+    if (dx < -li.offsetWidth * 0.3) {
+      row.style.transform = 'translateX(-100%)';
+      await new Promise(r => setTimeout(r, 180));
+      await removeCard(card);
+      if (current && current.id === card.id) { current = null; }
+      toast('Frase borrada', async () => {
+        await dbPut(card); cards.push(card);
+        deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, card.id);
+        renderList();
+      });
+    } else {
+      row.style.transform = '';
+    }
+  });
+}
+
+/* ---------- Ajustes ---------- */
+function keyStatus() { $('key-status').textContent = localStorage.getItem('geminiKey') ? 'Clave guardada ✓' : 'Todavía no hay clave guardada.'; }
+$('open-settings').onclick = () => { $('key').value = localStorage.getItem('geminiKey') || ''; keyStatus(); $('settings').classList.add('open'); };
+$('close-settings').onclick = () => { $('key').blur(); $('settings').classList.remove('open'); };
+$('save-key').onclick = () => {
+  const k = $('key').value.trim();
+  if (k) localStorage.setItem('geminiKey', k); else localStorage.removeItem('geminiKey');
+  keyStatus(); $('key').blur();
+  $('settings').classList.remove('open');
+  toast(k ? 'Clave guardada' : 'Clave eliminada');
+};
+
+/* ---------- Inicio ---------- */
+(async () => {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  db = await openDB();
+  cards = await dbAll();
+  renderList();
+})();
+</script>
+</body>
+</html>
